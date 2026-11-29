@@ -174,3 +174,9 @@
 - Provisioned a Neon Free PostgreSQL 17 project in Ohio. Applied migration `0009_demo_guest` and seeded all four public sources over verified TLS. The database measured 547,340,288 bytes after warming the caches.
 - Deployed the Render Free API in Ohio. Its live health and API documentation loaded. Hosted smoke tests verified guest sessions, dataset counts, dashboards, reporting, forecasts, scenario calculation, and the deterministic assistant.
 - Vercel Hobby reserved the frontend domain. Two uploads stalled before production deployment. Added same-origin frontend delivery to the existing Render image as an alternative. GitHub app authorization is pending.
+
+## Public demo live · 29 November 2026
+
+- Deployed the combined frontend and API from `398454d` on Render Free. Set the service's Docker build context to the repository root after the Blueprint sync retained its previous setting.
+- Verified the live public guest entry, dashboard charts, selection of all four datasets, UNCTAD world-map interaction, and nested-route refresh in desktop and mobile Edge. Browser requests stayed off localhost.
+- Passed 49 backend regression tests and all three GitHub Actions jobs for the deployed commit. Added the verified public demo URL to the README and documented the active hosting setup. [Live demo](https://commerceiq-global-api-aditya-garg02.onrender.com/) · [Deployment guide](docs/DEPLOYMENT.md#cloud-portfolio-demo)

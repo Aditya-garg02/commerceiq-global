@@ -2,6 +2,10 @@
 
 **Enterprise Sales, Customer & Market Intelligence Platform**
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-CommerceIQ_Global-6d28d9)](https://commerceiq-global-api-aditya-garg02.onrender.com/)
+
+[Open the public demo](https://commerceiq-global-api-aditya-garg02.onrender.com/) and choose **Enter demo**. The first visit after inactivity can take about a minute while the free service starts.
+
 ![UNCTAD market intelligence in the CommerceIQ Global Command Center](docs/screenshots/global-command-center.png)
 
 ![React](https://img.shields.io/badge/React-19-087ea4)
