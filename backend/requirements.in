@@ -1,0 +1,13 @@
+alembic>=1.15,<2
+argon2-cffi>=25.1,<26
+defusedxml>=0.7.1,<1
+fastapi>=0.115,<1
+openpyxl>=3.1.5,<4
+pillow>=11,<14
+psycopg[binary]>=3.2,<4
+pydantic-settings>=2.7,<3
+python-multipart>=0.0.34,<1
+reportlab>=4.4,<5
+sqlalchemy>=2.0,<2.1
+statsmodels>=0.14.6,<0.16
+uvicorn>=0.34,<1
