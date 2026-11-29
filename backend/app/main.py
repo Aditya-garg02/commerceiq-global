@@ -30,6 +30,7 @@ from app.datasets.registry import (
     visible_to,
 )
 from app.datasets.uploads import MAX_BYTES, UploadPlan, preview, process_upload
+from app.demo_limits import DemoTraffic
 from app.ingestion.profile import SourceError
 from app.lineage.api import router as lineage_router
 from app.reporting.api import router as reporting_router
@@ -53,6 +54,7 @@ app.include_router(lineage_router)
 ORIGINS = {
     value.strip() for value in settings.commerceiq_allowed_origins.split(",") if value.strip()
 }
+app.add_middleware(DemoTraffic)
 
 
 @app.middleware("http")
@@ -75,7 +77,11 @@ async def protect_workspace(request: Request, call_next):
 
 @app.middleware("http")
 async def limit_upload_size(request: Request, call_next):
-    if request.method == "POST" and request.url.path.startswith("/api/datasets/upload/"):
+    if (
+        not settings.commerceiq_public_demo
+        and request.method == "POST"
+        and request.url.path.startswith("/api/datasets/upload/")
+    ):
         length = request.headers.get("content-length", "")
         if not length.isascii() or not length.isdecimal():
             return JSONResponse(

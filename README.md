@@ -14,7 +14,7 @@
 
 CommerceIQ Global turns transaction files and official market statistics into a source-aware analytics workspace. A sales analyst can investigate changes in revenue and profitability, a customer analyst can compare repeat buying and cohorts, and a decision maker can try pricing assumptions against an observed reference. The dataset selector keeps each analysis tied to its own records, currency, coverage, and provenance.
 
-[Features](#implemented-features) · [Screenshots](docs/SCREENSHOTS.md) · [Setup](#start-on-windows-powershell) · [Data](docs/DATASETS.md) · [API](docs/API_REFERENCE.md)
+[Features](#implemented-features) · [Screenshots](docs/SCREENSHOTS.md) · [Setup](#start-on-windows-powershell) · [Data](docs/DATASETS.md) · [API](docs/API_REFERENCE.md) · [Cloud deployment](docs/DEPLOYMENT.md#cloud-portfolio-demo)
 
 ## Project highlights
 

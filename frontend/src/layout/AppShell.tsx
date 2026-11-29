@@ -445,7 +445,7 @@ export function AppShell() {
             current={dataset.data}
             onSelect={selectDataset}
             onBrowse={() => setDialog('dataset')}
-            onUpload={uploadDataset}
+            onUpload={user?.role === 'guest' ? undefined : uploadDataset}
           />
           <div className="topbar-actions">
             {isCommand && (
@@ -533,7 +533,11 @@ export function AppShell() {
                 <div className="profile-menu">
                   <strong>{user?.name}</strong>
                   <span>
-                    {user?.role === 'admin' ? 'Workspace administrator' : 'Analyst'} · {user?.email}
+                    {user?.role === 'guest'
+                      ? 'Public demo guest'
+                      : (user?.role === 'admin' ? 'Workspace administrator' : 'Analyst') +
+                        ' · ' +
+                        (user?.email ?? '')}
                   </span>
                   <Button size="small" onClick={() => go('/settings')}>
                     <Settings2 size={15} /> Preferences
@@ -606,7 +610,7 @@ export function AppShell() {
           if (!open) setDialog(null)
         }}
         onSelect={selectDataset}
-        onUpload={uploadDataset}
+        onUpload={user?.role === 'guest' ? undefined : uploadDataset}
       />
       <Modal
         open={dialog === 'events'}

@@ -159,3 +159,11 @@
 - Added a portfolio README, verified publisher attribution, relative setup instructions, architecture and relationship diagrams, a contribution guide, and 16 captures of the running application. [Screenshot gallery](docs/SCREENSHOTS.md)
 - Expanded Git exclusions for private data and local artifacts. Added a GitHub Actions browser smoke job using 200 generated orders in a fresh test schema.
 - Passed 46 backend tests, five frontend unit tests, 43 snapshot browser workflows, two dataset-free browser workflows, formatting, lint, TypeScript, and the production build. [Publication audit](docs/PUBLICATION_AUDIT.md)
+
+## Cloud deployment preparation · 29 November 2026
+
+- Added the Vercel Vite build and same-origin API rewrite, the Render Free Docker Blueprint, and the Neon database bootstrap. The backend verifies the PostgreSQL TLS certificate and hostname, uses a four-connection pool, applies Alembic, and binds to the assigned Render port.
+- Seeded an isolated PostgreSQL 17 database with 99,441 Olist orders, 100,000 Analytics Engineering synthetic orders, 102,726 official UNCTAD observations, and 75,000 Modern synthetic orders. With full-history caches, it measured 550,975,155 bytes versus 1,271,002,803 bytes for the existing local database.
+- Added secure two-hour public guest sessions and migration `0009_demo_guest`. Guests can use analytics, reports, scenarios, and the deterministic assistant. Guest work is owner-scoped and expires. Public uploads and account setup are disabled.
+- Passed 48 backend tests including installed snapshot checks, five frontend unit tests, and four desktop/mobile Playwright checks for account sign-in and guest entry. The Docker rehearsal at 0.1 CPU and 512 MiB passed health, dataset queries, analytics, the assistant, scenario calculation, report export and download, and all seven monthly forecast models. Peak container memory was approximately 197 MiB.
+- Prepared the [cloud deployment runbook](docs/DEPLOYMENT.md#cloud-portfolio-demo). Neon, Render, and Vercel account sign-in is pending. Hosted verification, the live README badge, and the repository website are pending deployment.

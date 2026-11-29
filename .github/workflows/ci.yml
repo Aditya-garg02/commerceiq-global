@@ -99,3 +99,7 @@ jobs:
         working-directory: frontend
       - run: python -m tests.browser_workspace e2e/fixture-smoke.spec.ts
         working-directory: backend
+      - run: python -m tests.browser_workspace e2e/public-demo.spec.ts
+        working-directory: backend
+        env:
+          COMMERCEIQ_PUBLIC_DEMO: 'true'

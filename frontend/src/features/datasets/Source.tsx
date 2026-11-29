@@ -106,7 +106,7 @@ export function DatasetPicker({
   active: string
   onOpenChange: (open: boolean) => void
   onSelect: (dataset: string) => void
-  onUpload: () => void
+  onUpload?: () => void
 }) {
   const catalog = useQuery({ ...catalogQuery, enabled: open })
   return (
@@ -173,15 +173,17 @@ export function DatasetPicker({
             </button>
           )
         })}
-        <button className="dataset-option" onClick={onUpload}>
-          <span className="dataset-icon">
-            <FileUp size={18} />
-          </span>
-          <span>
-            <strong>Custom Uploaded Dataset</strong>
-            <small>Preview and map a CSV or Excel file</small>
-          </span>
-        </button>
+        {onUpload && (
+          <button className="dataset-option" onClick={onUpload}>
+            <span className="dataset-icon">
+              <FileUp size={18} />
+            </span>
+            <span>
+              <strong>Custom Uploaded Dataset</strong>
+              <small>Preview and map a CSV or Excel file</small>
+            </span>
+          </button>
+        )}
       </div>
     </Modal>
   )
@@ -200,7 +202,7 @@ export function DatasetDropdown({
   current?: DatasetInfo
   onSelect: (id: string) => void
   onBrowse: () => void
-  onUpload: () => void
+  onUpload?: () => void
 }) {
   const catalog = useQuery(catalogQuery)
   const entries = catalog.data ?? (current ? [current] : [])
@@ -215,7 +217,7 @@ export function DatasetDropdown({
           onChange={(event) => {
             const choice = event.target.value
             if (choice === ':browse') onBrowse()
-            else if (choice === ':upload') onUpload()
+            else if (choice === ':upload') onUpload?.()
             else onSelect(choice)
           }}
         >
@@ -236,7 +238,7 @@ export function DatasetDropdown({
           ))}
           <optgroup label="Dataset actions">
             <option value=":browse">Browse dataset details…</option>
-            <option value=":upload">Upload CSV or Excel…</option>
+            {onUpload && <option value=":upload">Upload CSV or Excel…</option>}
           </optgroup>
         </select>
       </label>

@@ -1,4 +1,50 @@
-# Local deployment
+# Deployment
+
+## Cloud portfolio demo
+
+Vercel serves the existing Vite application. Requests to `/api/*` are forwarded to a Render Docker service so the browser uses one HTTPS origin and a first-party session cookie. Render connects to a dedicated Neon PostgreSQL project using TLS with certificate and hostname verification and a four-connection application pool. The repository contains the Vercel and Render configuration.
+
+### Free-tier budget
+
+- Use Vercel Hobby for the personal, non-commercial portfolio. [Vercel Hobby plan](https://vercel.com/docs/plans/hobby)
+- Use a single Render Free web service with 512 MB RAM and 0.1 CPU. The workspace includes 750 free instance hours per month, and the service sleeps after 15 minutes without incoming traffic. Keep the workspace without a payment method or ensure that usage beyond the free allowance cannot trigger a charge. [Render Free limitations](https://render.com/docs/free) · [Compute plans](https://render.com/docs/compute-plans)
+- Use a single Neon Free project. Its allowance is 1 GB of storage per project, 100 CU-hours per month per project, and 5 GB of monthly public network transfer. The compute can sleep after five minutes. [Neon plans](https://neon.com/docs/introduction/plans)
+
+The local database measured 1,271,002,803 bytes. A clean PostgreSQL rehearsal of the cloud seed, including full-history caches, measured 550,975,155 bytes. The cloud seed loads 99,441 Olist orders, 100,000 Analytics Engineering synthetic orders, 102,726 official UNCTAD observations, and 75,000 separately labeled Modern synthetic orders at seed `20261128`. Modern retains its January 2019–November 2026 simulation window. The import preserves the public sources' original dates and source classifications. Actual hosted usage can vary with PostgreSQL storage accounting and traffic. [Dataset coverage and provenance](DATASETS.md) · [Publisher terms](ATTRIBUTION.md)
+
+### First deployment
+
+1. In Neon, select **Create project**, choose **Free**, select PostgreSQL 17, and create a project dedicated to CommerceIQ. Choose a region close to Render. Open **Connect** and disable connection pooling to copy the **direct** connection string for the database owner. The application maintains its own small pool. The owner applies Alembic and creates the assistant's restricted PostgreSQL reader. [Neon roles](https://neon.com/docs/manage/roles) · [Secure Neon connections](https://neon.com/docs/connect/connect-securely)
+2. From the local project root, seed the dedicated database once. The original input CSVs must be present under `data/raw`. Use a private PowerShell terminal and paste the connection string at the masked prompt.
+
+   ```powershell
+   $neonUrl = Read-Host 'Direct Neon connection string' -AsSecureString
+   $env:DATABASE_URL = [System.Net.NetworkCredential]::new('', $neonUrl).Password
+   $env:COMMERCEIQ_PUBLIC_DEMO = 'true'
+   Push-Location backend
+   try {
+       ..\.venv\Scripts\python.exe -m app.cloud seed
+       if ($LASTEXITCODE -ne 0) { throw 'Cloud seed did not finish' }
+   } finally {
+       Pop-Location
+       Remove-Item Env:DATABASE_URL, Env:COMMERCEIQ_PUBLIC_DEMO -ErrorAction SilentlyContinue
+       $neonUrl.Dispose()
+   }
+   ```
+
+   Imports validate the original files, publish each source atomically, and can resume against the same source fingerprints. They precompute the transaction dashboards and full-history analytics. Confirm successful completion before giving guests the site. This step copies the published source data and generated simulation only. The existing local database, users, reports, and custom uploads stay local.
+3. In Render, select **New → Blueprint** and connect the GitHub repository `Aditya-garg02/commerceiq-global` on `main` after the deployment files are on that branch. Confirm the preview lists one **Free** web service and zero additional resources. Supply `DATABASE_URL` as a secret and `COMMERCEIQ_ALLOWED_ORIGINS` as the exact intended Vercel HTTPS origin, for example `https://commerceiq-global.vercel.app`. The Docker service runs migrations at startup, binds to Render's `PORT`, and reports database readiness on `/api/health`. [Render Blueprints](https://render.com/docs/blueprint-spec)
+4. Copy the Render URL from the service page. Confirm it matches the API destination in [frontend/vercel.json](../frontend/vercel.json). If Render assigned a different hostname, update that rewrite before deploying Vercel. Open the confirmed Render URL with `/api/health` appended and verify the JSON response `{"status":"ok"}`.
+5. In Vercel, select **Add New → Project → Import** for the same GitHub repository, choose the **Hobby** workspace, set **Root Directory** to `frontend`, **Framework Preset** to **Vite**, **Node.js Version** to **24.x**, and production branch to `main`. Install, build, output, and SPA rewrite settings come from `vercel.json`. No Vite environment variables are needed. Update `COMMERCEIQ_ALLOWED_ORIGINS` in Render if Vercel assigns a different production domain. Add a preview origin only when explicitly testing that deployment. [Vercel Vite configuration](https://vercel.com/docs/frameworks/frontend/vite)
+6. In a fresh browser session, open the production URL and choose **Enter demo**. Check `/api/health` both there and on Render. Test source switching, the world map, charts, forecasts, the assistant, scenarios, supported exports, and direct loading of nested routes on desktop and mobile. Confirm all browser network calls target the deployed hosts. After verification, add the Live Demo link and badge to the README and set GitHub's website field.
+
+### Public mode and ongoing operations
+
+- Guests have isolated two-hour sessions. The demo allows browsing and temporary personal reports, scenarios, and assistant history. Guest registration, account administration, and CSV/Excel uploads are blocked. Reports allow four stored exports of up to 2 MiB per session. The assistant uses deterministic templates and does not need API keys or Ollama.
+- Rate and concurrency limits protect the single worker. For forecasts with more than 200 periods, use a shorter window or a coarser grain. Free-tier cold starts, API limits, and source-specific analytical capabilities affect response times. Raw file previews for built-in sources require the local CSV files. The cloud image serves persisted lineage and validation profiles without bundling those CSVs.
+- Render follows GitHub checks on `main` and watches backend changes. Vercel follows the production branch and builds from `frontend`. Keep schema migrations compatible with the previous running release. Store connection details in provider secrets and rotate credentials from Neon and Render. Monitor compute, storage, and transfer in the provider dashboards. Review the API schema at `/api/docs` on the deployed origin.
+
+## Local deployment
 
 The [Windows setup](../README.md#start-on-windows-powershell) runs PostgreSQL 17 in Docker Compose and runs the API and Vite as local host processes. PostgreSQL defaults to `127.0.0.1:55432`, the API to `127.0.0.1:8000`, and the frontend to `127.0.0.1:5173`. Keep the Compose port and API database setting aligned through `POSTGRES_PORT`. If the API port changes, set `COMMERCEIQ_API_ORIGIN` before starting Vite.
 

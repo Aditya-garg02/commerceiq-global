@@ -119,7 +119,9 @@ def run() -> int:
     env = os.environ | {
         "COMMERCEIQ_SCHEMA": schema,
         "COMMERCEIQ_ALLOWED_ORIGINS": web_url,
-        "COMMERCEIQ_COOKIE_SECURE": "false",
+        "COMMERCEIQ_COOKIE_SECURE": (
+            "true" if os.getenv("COMMERCEIQ_PUBLIC_DEMO") == "true" else "false"
+        ),
         "COMMERCEIQ_API_ORIGIN": api_url,
         "COMMERCEIQ_E2E_URL": web_url,
         "COMMERCEIQ_E2E_EMAIL": email,
@@ -143,12 +145,13 @@ def run() -> int:
             )
             workers.append(api)
             ready(api_url + "/api/health", api)
-            setup = httpx.post(
-                api_url + "/api/auth/setup",
-                timeout=20,
-                json={"name": "Browser verification", "email": email, "password": password},
-            )
-            setup.raise_for_status()
+            if os.getenv("COMMERCEIQ_PUBLIC_DEMO") != "true":
+                setup = httpx.post(
+                    api_url + "/api/auth/setup",
+                    timeout=20,
+                    json={"name": "Browser verification", "email": email, "password": password},
+                )
+                setup.raise_for_status()
             web = subprocess.Popen(
                 [node, "node_modules/vite/bin/vite.js", "--port", web_port, "--strictPort"],
                 cwd=FRONTEND,

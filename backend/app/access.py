@@ -21,6 +21,7 @@ Read = Annotated[Connection, Depends(read_snapshot)]
 Write = Annotated[Connection, Depends(write_workspace, scope="function")]
 SESSION_NAME = "commerceiq_session"
 SESSION_SECONDS = 12 * 60 * 60
+GUEST_SECONDS = 2 * 60 * 60
 PASSWORDS = PasswordHasher(time_cost=3, memory_cost=65536, parallelism=2)
 DUMMY_HASH = PASSWORDS.hash(secrets.token_urlsafe(32))
 AUTH_SETTINGS = Settings()
@@ -58,7 +59,7 @@ class User(BaseModel):
     id: UUID
     email: str
     name: str
-    role: Literal["admin", "analyst"]
+    role: Literal["admin", "analyst", "guest"]
 
 
 def digest(value: str) -> str:
@@ -80,8 +81,9 @@ def signed_in(request: Request, connection: Connection) -> User | None:
         SELECT u.id, u.email, u.name, u.role FROM workspace_users u
         JOIN workspace_sessions s ON s.user_id = u.id
         WHERE s.token_hash = :token AND s.expires_at > now()
+          AND (u.role <> 'guest' OR :public_demo)
     """),
-            {"token": token},
+            {"token": token, "public_demo": AUTH_SETTINGS.commerceiq_public_demo},
         )
         .mappings()
         .one_or_none()
@@ -100,7 +102,9 @@ SessionUser = Annotated[User, Depends(require_user)]
 
 
 def has_users(connection: Connection) -> bool:
-    return connection.execute(text("SELECT EXISTS (SELECT 1 FROM workspace_users)")).scalar_one()
+    return connection.execute(
+        text("SELECT EXISTS (SELECT 1 FROM workspace_users WHERE role <> 'guest')")
+    ).scalar_one()
 
 
 def create_account(connection: Connection, account: Account, role: str) -> User:
@@ -136,6 +140,7 @@ def start_session(request: Request, response: Response, connection: Connection, 
             text("DELETE FROM workspace_sessions WHERE token_hash = :token"), {"token": previous}
         )
     connection.execute(text("DELETE FROM workspace_sessions WHERE expires_at <= now()"))
+    lifetime = GUEST_SECONDS if user.role == "guest" else SESSION_SECONDS
     connection.execute(
         text("""
         INSERT INTO workspace_sessions (token_hash, user_id, expires_at)
@@ -144,13 +149,13 @@ def start_session(request: Request, response: Response, connection: Connection, 
         {
             "token": digest(token),
             "user_id": user.id,
-            "expires": datetime.now(UTC) + timedelta(seconds=SESSION_SECONDS),
+            "expires": datetime.now(UTC) + timedelta(seconds=lifetime),
         },
     )
     response.set_cookie(
         SESSION_NAME,
         token,
-        max_age=SESSION_SECONDS,
+        max_age=lifetime,
         httponly=True,
         secure=AUTH_SETTINGS.commerceiq_cookie_secure,
         samesite="lax",
@@ -175,11 +180,19 @@ def attempt(connection: Connection, key: str) -> int:
 
 @router.get("/session")
 def session(request: Request, connection: Read):
+    if AUTH_SETTINGS.commerceiq_public_demo:
+        return {
+            "user": signed_in(request, connection),
+            "needs_setup": False,
+            "demo_available": True,
+        }
     return {"user": signed_in(request, connection), "needs_setup": not has_users(connection)}
 
 
 @router.post("/setup", status_code=201)
 def setup(account: Account, request: Request, response: Response, connection: Write):
+    if AUTH_SETTINGS.commerceiq_public_demo:
+        raise HTTPException(404, "Workspace account setup is unavailable on the public demo.")
     connection.execute(
         text("""
         SELECT pg_advisory_xact_lock(hashtext(current_schema()), 65)
@@ -209,7 +222,8 @@ def login(credentials: Credentials, request: Request, response: Response, connec
     row = (
         connection.execute(
             text("""
-        SELECT id, email, name, role, password_hash FROM workspace_users WHERE email = :email
+        SELECT id, email, name, role, password_hash FROM workspace_users
+        WHERE email = :email AND role <> 'guest'
     """),
             {"email": credentials.email},
         )
@@ -233,6 +247,51 @@ def login(credentials: Credentials, request: Request, response: Response, connec
     connection.execute(text("DELETE FROM workspace_login_limits WHERE key = :key"), {"key": key})
     start_session(request, response, connection, user)
     return {"user": user, "needs_setup": False}
+
+
+def expired_guest_accounts(connection: Connection):
+    expired = "SELECT id FROM workspace_users WHERE role = 'guest' AND created_at < now() - interval '2 hours'"
+    connection.execute(text(f"DELETE FROM saved_reports WHERE owner_id IN ({expired})"))
+    connection.execute(text(f"DELETE FROM report_runs WHERE owner_id IN ({expired})"))
+    connection.execute(text(f"DELETE FROM workspace_users WHERE id IN ({expired})"))
+
+
+@router.post("/demo")
+def demo(request: Request, response: Response, connection: Write):
+    if not AUTH_SETTINGS.commerceiq_public_demo:
+        raise HTTPException(404, "A public demo is not enabled.")
+    user = signed_in(request, connection)
+    if user:
+        return {"user": user, "needs_setup": False, "demo_available": True}
+
+    connection.execute(text("SELECT pg_advisory_xact_lock(hashtext(current_schema()), 66)"))
+    connection.execute(
+        text("DELETE FROM workspace_login_limits WHERE started_at < now() - interval '1 day'")
+    )
+    address = request.client.host if request.client else "unknown"
+    rate = attempt(connection, digest("demo-guest:" + address))
+    expired_guest_accounts(connection)
+    active = connection.scalar(text("SELECT count(*) FROM workspace_users WHERE role = 'guest'"))
+    if rate > 15 or active >= 40:
+        return JSONResponse(
+            {"detail": "The public demo is busy. Try again in a few minutes."},
+            status_code=429,
+            headers={"Retry-After": "300"},
+        )
+
+    identifier = uuid4()
+    user = User(
+        id=identifier, email=f"{identifier}@demo.invalid", name="Demo visitor", role="guest"
+    )
+    connection.execute(
+        text("""
+        INSERT INTO workspace_users (id, email, name, password_hash, role)
+        VALUES (:id, :email, :name, '!', 'guest')
+        """),
+        {"id": user.id, "email": user.email, "name": user.name},
+    )
+    start_session(request, response, connection, user)
+    return {"user": user, "needs_setup": False, "demo_available": True}
 
 
 @router.post("/logout", status_code=204)

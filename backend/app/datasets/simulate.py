@@ -356,17 +356,25 @@ def generate(directory: Path, volume: int, seed: int) -> tuple[DatasetRows, dict
     return rows, profile
 
 
-def publish_simulation(volume: int, seed: int, dataset_id: str, database=engine, progress=print):
+def publish_simulation(
+    volume: int, seed: int, dataset_id: str, database=engine, progress=print, *, cloud_demo=False
+):
     metadata = {"seed": seed, "generator_version": MODEL_VERSION, "order_target": volume}
+    name = "Modern E-Commerce" if dataset_id == "modern" else f"Modern E-Commerce · {dataset_id}"
+    if cloud_demo:
+        name += " · Cloud demo"
+        metadata["cloud_demo"] = True
     entry = {
         "id": dataset_id,
-        "name": "Modern E-Commerce"
-        if dataset_id == "modern"
-        else f"Modern E-Commerce · {dataset_id}",
+        "name": name,
         "kind": "synthetic",
         "provenance": "synthetic",
         "currency": "BRL",
-        "source": "CommerceIQ seeded transaction simulator",
+        "source": (
+            "CommerceIQ seeded transaction simulator, reduced for the hosted demo"
+            if cloud_demo
+            else "CommerceIQ seeded transaction simulator"
+        ),
         "metadata": metadata,
         "capabilities": dict.fromkeys(OLIST_CAPABILITIES, True),
     }

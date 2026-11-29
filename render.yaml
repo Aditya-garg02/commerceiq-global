@@ -1,0 +1,26 @@
+services:
+  - type: web
+    runtime: docker
+    name: commerceiq-global-api-aditya-garg02
+    plan: free
+    region: ohio
+    branch: main
+    autoDeployTrigger: checksPass
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    buildFilter:
+      paths:
+        - backend/**
+        - render.yaml
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: COMMERCEIQ_ALLOWED_ORIGINS
+        sync: false
+      - key: COMMERCEIQ_PUBLIC_DEMO
+        value: "true"
+      - key: COMMERCEIQ_COOKIE_SECURE
+        value: "true"
+      - key: COMMERCEIQ_ASSISTANT_PROVIDER
+        value: templates

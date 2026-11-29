@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { DashboardSkeleton, PageState } from '@/components/PageState'
 import { ProvenanceBadge } from '@/features/datasets/Source'
 import { UploadPanel } from '@/features/datasets/UploadPanel'
+import { useSession } from '@/features/access/session'
 import { useActiveDataset } from '@/features/datasets/active'
 import { count, prettyDate } from '@/lib/format'
 
@@ -24,6 +25,7 @@ const qualityLabels: Record<string, string> = {
 }
 
 export default function Dataset({ quality = false }: { quality?: boolean }) {
+  const canUpload = useSession().data?.user?.role !== 'guest'
   const dataset = useActiveDataset()
   const location = useLocation()
   useEffect(() => {
@@ -228,7 +230,7 @@ export default function Dataset({ quality = false }: { quality?: boolean }) {
           </section>
         </>
       )}
-      {!quality && <UploadPanel />}
+      {!quality && canUpload && <UploadPanel />}
     </div>
   )
 }

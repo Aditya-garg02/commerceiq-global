@@ -162,7 +162,7 @@ def workspace(user: Actor, dataset: DatasetParameter = DEFAULT_DATASET):
         return {
             "source": source,
             "suggestions": suggestions(options),
-            "provider": available_provider(),
+            "provider": available_provider() if user.role != "guest" else None,
             "history": [dict(row) for row in history],
             "saved": [dict(row) for row in saved],
         }
@@ -186,7 +186,7 @@ def ask(question: Ask, user: Actor):
     mode = "templates"
     fallback = None
     plan = match_question(question.question, previous)
-    if question.use_model:
+    if question.use_model and user.role != "guest":
         proposed, mode_or_reason = model_plan(question.question, options, previous)
         if proposed:
             plan, mode = proposed, mode_or_reason

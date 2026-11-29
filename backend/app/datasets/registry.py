@@ -127,6 +127,8 @@ def resolve_dataset(connection: Connection, dataset_id: str) -> Dataset:
 
 
 def visible_to(entry: Dataset, user: "User") -> bool:
+    if user.role == "guest":
+        return entry.id in {DEFAULT_DATASET, MODERN_DATASET} and entry.kind != "custom"
     return entry.kind != "custom" or user.role == "admin" or entry.owner_id == user.id
 
 

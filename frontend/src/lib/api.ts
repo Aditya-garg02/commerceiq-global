@@ -130,18 +130,24 @@ export async function sendJson<T>(route: string, payload?: unknown): Promise<T> 
 }
 
 async function readResponse<T>(route: string, response: Response): Promise<T> {
+  const proxyError =
+    import.meta.env.PROD &&
+    ([502, 503, 504].includes(response.status) ||
+      response.headers.get('content-type')?.includes('text/html'))
+      ? 'The hosted API may be waking up. Try again in about a minute.'
+      : 'The request could not be completed.'
   if (!response.ok) {
     if (response.status === 401 && !route.startsWith('/api/auth/'))
       window.dispatchEvent(new Event('commerceiq-unauthorized'))
     const body = await response.json().catch(() => null)
     throw new Error(
-      typeof body?.detail === 'string'
-        ? body.detail
-        : (body?.detail?.[0]?.msg ?? 'The request could not be completed.'),
+      typeof body?.detail === 'string' ? body.detail : (body?.detail?.[0]?.msg ?? proxyError),
     )
   }
   if (response.status === 204) return undefined as T
-  return response.json()
+  return response.json().catch(() => {
+    throw new Error(proxyError)
+  })
 }
 
 export const catalogQuery = queryOptions({

@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from statistics import fmean
 from typing import Literal
 
+from fastapi import HTTPException
 from pydantic import Field
 from statsmodels.tools.sm_exceptions import ConvergenceWarning
 from statsmodels.tsa.arima.model import ARIMA
@@ -13,6 +14,7 @@ from statsmodels.tsa.holtwinters import ExponentialSmoothing, SimpleExpSmoothing
 
 from app.analytics.dashboard import Filters
 from app.analytics.sales import SERIES, Grain, parameters
+from app.database import settings
 from app.datasets.registry import dataset_scope, require_ready, resolve_dataset
 
 Model = Literal[
@@ -250,6 +252,11 @@ def forecast_analysis(connection, filters: ForecastFilters):
     with dataset_scope(connection, entry.schema):
         params, dates = parameters(connection, filters, filters.grain)
         rows = [dict(row) for row in connection.execute(SERIES, params).mappings()]
+    if settings.commerceiq_public_demo and len(rows) > 200:
+        raise HTTPException(
+            422,
+            "The public demo supports up to 200 forecast periods. Use monthly aggregation or a shorter date range.",
+        )
     return evaluate(rows, filters) | {
         "dataset": entry.id,
         "provenance": entry.provenance,

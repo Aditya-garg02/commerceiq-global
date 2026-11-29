@@ -70,10 +70,20 @@ def save(configuration: ReportConfig, user: SessionUser, connection: Write):
 
 @router.post("/export/{format}", status_code=201)
 def export(format: ExportFormat, config: ReportConfig, user: SessionUser, connection: Write):
+    if user.role == "guest":
+        connection.execute(
+            text("SELECT pg_advisory_xact_lock(hashtext(:owner), 67)"), {"owner": str(user.id)}
+        )
+        saved = connection.scalar(
+            text("SELECT count(*) FROM report_runs WHERE owner_id = :owner"), {"owner": user.id}
+        )
+        if saved >= 4:
+            raise HTTPException(429, "This demo session has reached its four-report export limit.")
     report = build(connection, config, user)
     artifact = EXPORTERS[format](report)
-    if len(artifact) > 12 * 1024 * 1024:
-        raise HTTPException(422, "The artifact exceeds 12 MiB. Narrow the report scope.")
+    size_limit = 2 if user.role == "guest" else 12
+    if len(artifact) > size_limit * 1024 * 1024:
+        raise HTTPException(422, f"The artifact exceeds {size_limit} MiB. Narrow the report scope.")
     identifier, name = uuid4(), filename(report, format)
     connection.execute(
         text("""

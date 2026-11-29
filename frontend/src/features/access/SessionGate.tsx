@@ -91,6 +91,42 @@ function SignIn({ setup }: { setup: boolean }) {
   )
 }
 
+function DemoEntry() {
+  const cache = useQueryClient()
+  const demo = useMutation({
+    mutationFn: () => sendJson<Session>('/api/auth/demo'),
+    onSuccess: (session) => updateSession(cache, session),
+  })
+  return (
+    <main className="access-page">
+      <section className="panel access-card">
+        <div className="access-brand">
+          <span className="brand-icon">
+            <ChartNoAxesCombined size={21} />
+          </span>
+          Commerce<span>IQ</span>
+        </div>
+        <h1>Explore the public demo</h1>
+        <p className="subtle">
+          Explore commerce dashboards, forecasts, and scenarios using historical, official, and
+          clearly labeled simulated data. Your guest session lasts two hours.
+        </p>
+        <div className="access-form">
+          {demo.isError && (
+            <p className="upload-error" role="alert">
+              {demo.error.message}
+            </p>
+          )}
+          <Button type="button" onClick={() => demo.mutate()} disabled={demo.isPending}>
+            <ShieldCheck size={16} />
+            {demo.isPending ? 'Opening demo…' : 'Enter demo'}
+          </Button>
+        </div>
+      </section>
+    </main>
+  )
+}
+
 export function SessionGate({ children }: { children: ReactNode }) {
   const cache = useQueryClient()
   const session = useSession()
@@ -120,6 +156,8 @@ export function SessionGate({ children }: { children: ReactNode }) {
     )
   return session.data.user ? (
     children
+  ) : session.data.demo_available ? (
+    <DemoEntry />
   ) : (
     <SignIn key={String(session.data.needs_setup)} setup={session.data.needs_setup} />
   )
