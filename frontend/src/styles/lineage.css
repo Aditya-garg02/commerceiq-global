@@ -1,0 +1,298 @@
+.lineage-page {
+  --lineage-grid: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.lineage-context {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)) max-content;
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 12px;
+  padding: 12px 16px;
+}
+.lineage-context-item {
+  display: grid;
+  gap: 3px;
+}
+.lineage-context span,
+.lineage-muted {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.lineage-context strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+}
+.lineage-workbench {
+  display: grid;
+  grid-template-columns: minmax(161px, 0.87fr) minmax(0, 3.8fr) minmax(205px, 1.03fr);
+  align-items: start;
+  gap: 12px;
+}
+.lineage-workbench > * {
+  min-width: 0;
+}
+.lineage-explorer .panel-header svg {
+  color: var(--accent-text);
+}
+.lineage-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 10px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--muted);
+  border-radius: 5px;
+}
+.lineage-search:focus-within {
+  border-color: var(--accent);
+}
+.lineage-search input {
+  min-width: 0;
+  width: 100%;
+  height: 33px;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.78rem;
+}
+.lineage-groups,
+.lineage-inspector-body {
+  max-height: 574px;
+  padding: 0 10px 10px;
+  overflow: auto;
+}
+.lineage-groups details + details,
+.lineage-inspector details {
+  border-top: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
+}
+.lineage-groups summary,
+.lineage-inspector summary {
+  padding: 8px 5px;
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.lineage-groups summary small {
+  float: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.lineage-groups ul,
+.lineage-inspector ul {
+  display: grid;
+  gap: 3px;
+  padding: 0;
+  margin: 0 0 7px;
+  list-style: none;
+}
+.lineage-groups button,
+.lineage-inspector li button {
+  padding: 6px 7px;
+  text-align: left;
+  width: 100%;
+  overflow-wrap: anywhere;
+  border-left: 2px solid transparent;
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 0.76rem;
+}
+.lineage-groups button:hover,
+.lineage-groups button[aria-pressed='true'],
+.lineage-inspector li button:hover {
+  border-color: var(--accent);
+  background: var(--hover);
+}
+.lineage-board-title {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.lineage-board-title > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lineage-controls,
+.lineage-direction,
+.lineage-toggles {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.lineage-controls {
+  justify-content: space-between;
+  padding: 9px 13px;
+}
+.lineage-direction button,
+.lineage-toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.lineage-direction button {
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.lineage-direction button:is([aria-pressed='true'], :hover) {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+.lineage-toggles input {
+  accent-color: var(--accent);
+}
+.lineage-canvas {
+  position: relative;
+  min-width: 0;
+  border-block: 1px solid var(--border);
+  background:
+    radial-gradient(var(--lineage-grid, var(--border)) 0.85px, transparent 0.85px) 0 0 / 18px 18px,
+    color-mix(in srgb, var(--surface) 74%, var(--background));
+}
+.lineage-canvas-actions {
+  position: absolute;
+  z-index: 2;
+  top: 9px;
+  left: 9px;
+  display: flex;
+  gap: 4px;
+}
+.lineage-canvas-actions .button {
+  width: 31px;
+  height: 31px;
+  background: var(--surface);
+}
+.lineage-graph {
+  min-width: 0;
+  height: clamp(360px, 55vh, 620px);
+}
+.lineage-legend {
+  display: flex;
+  gap: 5px 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.71rem;
+  color: var(--muted);
+}
+.lineage-legend span {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.lineage-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.lineage-footnote {
+  margin: 10px 13px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.lineage-find {
+  display: none;
+}
+.lineage-inspector-body {
+  padding: 12px 13px;
+  display: grid;
+  gap: 9px;
+  overflow-wrap: anywhere;
+  font-size: 0.77rem;
+}
+.lineage-inspector-body h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.lineage-inspector-body > p {
+  color: var(--muted);
+  line-height: 1.45;
+}
+.lineage-inspector dl {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+.lineage-inspector dt {
+  color: var(--muted);
+  font-weight: 500;
+}
+.lineage-inspector dd {
+  margin: 3px 0 0;
+  line-height: 1.38;
+}
+.lineage-inspector pre {
+  max-height: 250px;
+  margin: 0;
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: auto;
+  background: var(--background);
+  font-size: 0.72rem;
+}
+.lineage-fullscreen.dialog-content {
+  width: min(96vw, 1680px);
+  max-height: 96dvh;
+  height: 96dvh;
+}
+.lineage-fullscreen .lineage-graph {
+  height: min(76dvh, 930px);
+}
+.lineage-preview.dialog-content {
+  width: min(95vw, 960px);
+}
+.lineage-preview-scroll {
+  overflow: auto;
+}
+@media (max-width: 1230px) {
+  .lineage-workbench {
+    grid-template-columns: minmax(160px, 0.8fr) minmax(0, 3.2fr);
+  }
+  .lineage-inspector {
+    grid-column: 1 / -1;
+  }
+  .lineage-inspector dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 690px) {
+  .lineage-context {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lineage-context .button {
+    justify-self: start;
+  }
+  .lineage-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lineage-board {
+    grid-row: 1;
+  }
+  .lineage-find {
+    display: inline;
+    font-size: 0.76rem;
+  }
+  .lineage-explorer {
+    scroll-margin-top: 110px;
+  }
+  .lineage-groups {
+    max-height: 158px;
+  }
+  .lineage-controls {
+    padding-inline: 8px;
+  }
+  .lineage-graph {
+    height: 355px;
+  }
+  .lineage-inspector-body {
+    max-height: none;
+  }
+}

@@ -32,6 +32,7 @@ import {
   Bot,
   SlidersHorizontal,
   Globe2,
+  Workflow,
   ChartColumnIncreasing,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -107,6 +108,7 @@ const navigation = [
     links: [
       { to: '/datasets', label: 'Dataset manager', icon: Database },
       { to: '/quality', label: 'Data quality', icon: ShieldCheck },
+      { to: '/lineage', label: 'Data lineage', icon: Workflow },
     ],
   },
   {

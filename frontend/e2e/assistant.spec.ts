@@ -18,6 +18,7 @@ test('answers actual source questions, inspects SQL and persists personal histor
   const dataset = page.getByRole('banner').getByRole('combobox', { name: 'Dataset', exact: true })
   await dataset.selectOption('analytics-engineering')
   await expect(page).toHaveURL(/\/assistant\?dataset=analytics-engineering$/)
+  await expect(page.getByText('Available for Analytics Engineering', { exact: true })).toBeVisible()
   await input.fill(
     isMobile
       ? 'Which products have the highest profit margin in 2024?'
@@ -44,6 +45,9 @@ test('answers actual source questions, inspects SQL and persists personal histor
   await page.getByRole('link', { name: 'CSV', exact: true }).click()
   expect((await download).suggestedFilename()).toContain('commerceiq-synthetic')
   await dataset.selectOption('unctad')
+  await expect(
+    page.getByText('Available for UNCTAD Market Intelligence', { exact: true }),
+  ).toBeVisible()
   await input.fill('Which country has the highest revenue?')
   await page.getByRole('button', { name: 'Ask assistant' }).click()
   await expect(page.getByRole('heading', { name: 'Sales by geography' })).toBeVisible()

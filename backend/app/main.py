@@ -31,6 +31,7 @@ from app.datasets.registry import (
 )
 from app.datasets.uploads import MAX_BYTES, UploadPlan, preview, process_upload
 from app.ingestion.profile import SourceError
+from app.lineage.api import router as lineage_router
 from app.reporting.api import router as reporting_router
 from app.scenarios.api import router as scenarios_router
 
@@ -48,6 +49,7 @@ app.include_router(reporting_router)
 app.include_router(global_router)
 app.include_router(assistant_router)
 app.include_router(scenarios_router)
+app.include_router(lineage_router)
 ORIGINS = {
     value.strip() for value in settings.commerceiq_allowed_origins.split(",") if value.strip()
 }

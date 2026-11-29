@@ -20,7 +20,7 @@ export const sourceRoutes = new Map([
 export const routeSources = new Map(
   Array.from(sourceRoutes, ([source, route]) => [route, source] as const),
 )
-export const datasetToolRoutes = new Set(['/assistant', '/scenarios'])
+export const datasetToolRoutes = new Set(['/assistant', '/scenarios', '/lineage'])
 export const datasetNeutralRoutes = new Set([
   '/datasets',
   '/quality',

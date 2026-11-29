@@ -17,6 +17,7 @@ const Forecast = lazy(() => import('@/pages/Forecast'))
 const Reports = lazy(() => import('@/pages/Reports'))
 const Assistant = lazy(() => import('@/pages/Assistant'))
 const Scenario = lazy(() => import('@/pages/Scenario'))
+const Lineage = lazy(() => import('@/pages/Lineage'))
 
 function RouteError() {
   const error = useRouteError()
@@ -137,6 +138,14 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<DashboardSkeleton />}>
             <Scenario />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'lineage',
+        element: (
+          <Suspense fallback={<DashboardSkeleton />}>
+            <Lineage />
           </Suspense>
         ),
       },

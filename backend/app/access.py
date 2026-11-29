@@ -18,7 +18,7 @@ from app.database import Settings, read_snapshot, write_workspace
 
 router = APIRouter(prefix="/api/auth", tags=["session"])
 Read = Annotated[Connection, Depends(read_snapshot)]
-Write = Annotated[Connection, Depends(write_workspace)]
+Write = Annotated[Connection, Depends(write_workspace, scope="function")]
 SESSION_NAME = "commerceiq_session"
 SESSION_SECONDS = 12 * 60 * 60
 PASSWORDS = PasswordHasher(time_cost=3, memory_cost=65536, parallelism=2)
