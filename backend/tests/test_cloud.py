@@ -2,6 +2,7 @@ import os
 
 import certifi
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from test_dashboard import database as migrated_database  # noqa: F401
@@ -10,6 +11,7 @@ from app import access
 from app import database as db
 from app.database import Settings
 from app.main import app
+from app.portfolio import PortfolioFiles
 
 
 def test_managed_url_uses_verified_tls():
@@ -20,6 +22,24 @@ def test_managed_url_uses_verified_tls():
     assert url.password == "fake@password"
     assert url.query == {"sslmode": "verify-full", "sslrootcert": certifi.where()}
     assert "fake" not in repr(config)
+
+
+def test_portfolio_files_preserve_api_routes_and_support_spa_refresh(tmp_path):
+    (tmp_path / "index.html").write_text("<title>CommerceIQ</title>", encoding="utf-8")
+    (tmp_path / "world.geojson").write_text("{}", encoding="utf-8")
+    sample = FastAPI()
+
+    @sample.get("/api/health")
+    def health():
+        return {"status": "ok"}
+
+    sample.mount("/", PortfolioFiles(directory=tmp_path, html=True))
+    client = TestClient(sample)
+    assert client.get("/api/health").json() == {"status": "ok"}
+    assert client.get("/api/unknown").json() == {"detail": "Not Found"}
+    assert client.get("/world.geojson").text == "{}"
+    assert client.get("/missing.js").status_code == 404
+    assert client.get("/lineage?dataset=modern").text == "<title>CommerceIQ</title>"
 
 
 @pytest.mark.skipif(os.getenv("COMMERCEIQ_INTEGRATION") != "1", reason="requires PostgreSQL")

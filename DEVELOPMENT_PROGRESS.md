@@ -167,3 +167,10 @@
 - Added secure two-hour public guest sessions and migration `0009_demo_guest`. Guests can use analytics, reports, scenarios, and the deterministic assistant. Guest work is owner-scoped and expires. Public uploads and account setup are disabled.
 - Passed 48 backend tests including installed snapshot checks, five frontend unit tests, and four desktop/mobile Playwright checks for account sign-in and guest entry. The Docker rehearsal at 0.1 CPU and 512 MiB passed health, dataset queries, analytics, the assistant, scenario calculation, report export and download, and all seven monthly forecast models. Peak container memory was approximately 197 MiB.
 - Prepared the [cloud deployment runbook](docs/DEPLOYMENT.md#cloud-portfolio-demo). Neon, Render, and Vercel account sign-in is pending. Hosted verification, the live README badge, and the repository website are pending deployment.
+
+## Cloud infrastructure provisioned · 29 November 2026
+
+- Pushed the cloud configuration in `e9b9c84` to `main`. All three GitHub Actions jobs passed.
+- Provisioned a Neon Free PostgreSQL 17 project in Ohio. Applied migration `0009_demo_guest` and seeded all four public sources over verified TLS. The database measured 547,340,288 bytes after warming the caches.
+- Deployed the Render Free API in Ohio. Its live health and API documentation loaded. Hosted smoke tests verified guest sessions, dataset counts, dashboards, reporting, forecasts, scenario calculation, and the deterministic assistant.
+- Vercel Hobby reserved the frontend domain. Two uploads stalled before production deployment. Added same-origin frontend delivery to the existing Render image as an alternative. GitHub app authorization is pending.

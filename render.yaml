@@ -7,11 +7,13 @@ services:
     branch: main
     autoDeployTrigger: checksPass
     dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
+    dockerContext: .
     healthCheckPath: /api/health
     buildFilter:
       paths:
         - backend/**
+        - frontend/**
+        - .dockerignore
         - render.yaml
     envVars:
       - key: DATABASE_URL

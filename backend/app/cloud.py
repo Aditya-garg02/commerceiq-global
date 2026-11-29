@@ -68,10 +68,10 @@ def seed_sources(raw: Path, *, database=engine):
 
 
 def serve():
-    origins = [urlsplit(value.strip()) for value in settings.commerceiq_allowed_origins.split(",")]
+    origins = [urlsplit(value) for value in settings.allowed_origins]
     if not settings.commerceiq_cookie_secure or not settings.commerceiq_public_demo:
         raise ValueError("Secure cookies and public demo mode must be enabled.")
-    if any(
+    if not origins or any(
         origin.scheme != "https"
         or not origin.hostname
         or "." not in origin.hostname

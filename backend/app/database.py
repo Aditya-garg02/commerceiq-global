@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     commerceiq_schema: str = Field("public", pattern=r"^[a-z_][a-z0-9_]{0,62}$")
     commerceiq_cookie_secure: bool = False
     commerceiq_public_demo: bool = False
+    commerceiq_frontend_dist: Path | None = None
+    render_external_url: str = ""
     commerceiq_assistant_provider: Literal["templates", "ollama", "openai"] = "templates"
     commerceiq_assistant_model: str = ""
     commerceiq_assistant_openai_key: SecretStr = SecretStr("")
@@ -31,6 +33,15 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:4173,http://localhost:4173,"
         "http://127.0.0.1:8000,http://localhost:8000"
     )
+
+    @property
+    def allowed_origins(self) -> set[str]:
+        origins = {
+            value.strip() for value in self.commerceiq_allowed_origins.split(",") if value.strip()
+        }
+        if self.commerceiq_frontend_dist and self.render_external_url:
+            origins.add(self.render_external_url.strip().rstrip("/"))
+        return origins
 
     @property
     def database_url(self) -> URL:

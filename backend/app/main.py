@@ -33,6 +33,7 @@ from app.datasets.uploads import MAX_BYTES, UploadPlan, preview, process_upload
 from app.demo_limits import DemoTraffic
 from app.ingestion.profile import SourceError
 from app.lineage.api import router as lineage_router
+from app.portfolio import PortfolioFiles
 from app.reporting.api import router as reporting_router
 from app.scenarios.api import router as scenarios_router
 
@@ -51,9 +52,7 @@ app.include_router(global_router)
 app.include_router(assistant_router)
 app.include_router(scenarios_router)
 app.include_router(lineage_router)
-ORIGINS = {
-    value.strip() for value in settings.commerceiq_allowed_origins.split(",") if value.strip()
-}
+ORIGINS = settings.allowed_origins
 app.add_middleware(DemoTraffic)
 
 
@@ -228,3 +227,7 @@ def uploaded_dataset(
             422, "Review the dataset name, currency, source type, and mapping."
         ) from exc
     return process_upload(*uploaded_file(file), config, commit=action == "commit", owner_id=user.id)
+
+
+if settings.commerceiq_frontend_dist is not None:
+    app.mount("/", PortfolioFiles(directory=settings.commerceiq_frontend_dist, html=True))

@@ -4,6 +4,8 @@
 
 Vercel serves the existing Vite application. Requests to `/api/*` are forwarded to a Render Docker service so the browser uses one HTTPS origin and a first-party session cookie. Render connects to a dedicated Neon PostgreSQL project using TLS with certificate and hostname verification and a four-connection application pool. The repository contains the Vercel and Render configuration.
 
+The Render image also builds and serves the same Vite frontend. Its public HTTPS origin can serve the full demo when the Vercel deployment is unavailable. The bundled assets and SPA fallback preserve direct links and browser refreshes. This option uses the existing web service and database.
+
 ### Free-tier budget
 
 - Use Vercel Hobby for the personal, non-commercial portfolio. [Vercel Hobby plan](https://vercel.com/docs/plans/hobby)
@@ -42,7 +44,7 @@ The local database measured 1,271,002,803 bytes. A clean PostgreSQL rehearsal of
 
 - Guests have isolated two-hour sessions. The demo allows browsing and temporary personal reports, scenarios, and assistant history. Guest registration, account administration, and CSV/Excel uploads are blocked. Reports allow four stored exports of up to 2 MiB per session. The assistant uses deterministic templates and does not need API keys or Ollama.
 - Rate and concurrency limits protect the single worker. For forecasts with more than 200 periods, use a shorter window or a coarser grain. Free-tier cold starts, API limits, and source-specific analytical capabilities affect response times. Raw file previews for built-in sources require the local CSV files. The cloud image serves persisted lineage and validation profiles without bundling those CSVs.
-- Render follows GitHub checks on `main` and watches backend changes. Vercel follows the production branch and builds from `frontend`. Keep schema migrations compatible with the previous running release. Store connection details in provider secrets and rotate credentials from Neon and Render. Monitor compute, storage, and transfer in the provider dashboards. Review the API schema at `/api/docs` on the deployed origin.
+- With the GitHub app connected, Render follows GitHub checks on `main` and watches changes to the application and Docker configuration. A public-repository connection supports manual Blueprint syncs and deployments from the Render dashboard. A Git-connected Vercel project follows the production branch and builds from `frontend`. Keep schema migrations compatible with the previous running release. Store connection details in provider secrets and rotate credentials from Neon and Render. Monitor compute, storage, and transfer in the provider dashboards. Review the API schema at `/api/docs` on the deployed origin.
 
 ## Local deployment
 
