@@ -21,10 +21,11 @@ The **Dataset** dropdown stays visible in the top navigation, including when the
 Use the running PostgreSQL container. From the project root in Windows PowerShell, apply the additive migration and run the importers.
 
 ```powershell
-Set-Location 'E:\data\new_projects\CommerceIQ\backend'
+Push-Location backend
 ..\.venv\Scripts\python.exe -m alembic upgrade head
 ..\.venv\Scripts\python.exe -m app.datasets.global_load unctad
 ..\.venv\Scripts\python.exe -m app.datasets.global_load analytics-engineering
+Pop-Location
 ```
 
 Rerunning an identical import returns without changing the database. Restart the API after updating CommerceIQ. Use the regular npm development server for the frontend. [Local startup instructions](../README.md#start-on-windows-powershell)

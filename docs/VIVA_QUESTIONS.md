@@ -23,3 +23,15 @@
 - **When does break-even exist?** Expected net revenue per unit must exceed product and shipping costs. Divide fixed overhead plus marketing spend by that positive contribution and round up.
 - **Where do demand and selling price come from?** The reference aggregates unit quantities and recorded merchandise sales in the selected source, period, and category. Scenario values apply the user's inputs and changes in the observed new and returning buyer mix.
 - **Why are shipping cost and marketing spend editable assumptions?** Customer freight charges measure the amount billed. Channel attribution records where the order came from. A carrier invoice or ad spend record is needed to establish the corresponding expense.
+
+## Data lineage
+
+- **What does the revenue trace prove?** It identifies the registered source columns, scoped SQL, API and consumers behind the metric. The imported manifest supplies actual file metadata, while application code defines dependencies.
+- **How is a CSV preview tied to PostgreSQL?** The file's current SHA-256 digest must match its stored import digest before any preview rows are returned.
+- **How is private data protected?** The server authorizes the dataset before it reads mappings or builds the graph. It uses a fixed list of paths for retained built-in previews.
+
+## Reproducibility and delivery
+
+- **How can someone run the project without your transaction files?** Generate Modern E-Commerce with a recorded seed and run the application against the resulting PostgreSQL snapshot.
+- **How does CI verify the browser without private data?** The runner publishes a small generated dataset to a temporary schema, signs in with a temporary account, and verifies a data-backed dashboard and lineage view.
+- **How do you keep public code and private data separate?** The repository contains ingestion code, migrations and documentation. Credentials, source files, uploads, backups and generated records live in ignored local paths.

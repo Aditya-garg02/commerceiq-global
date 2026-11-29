@@ -141,3 +141,21 @@
 - Added private saved snapshots and draft and saved PDF and CSV exports. Exercised preservation after reload and confirmed that another account cannot open, export, or delete a saved scenario.
 - Passed 44 backend tests, five frontend unit tests, and 40 desktop and mobile browser workflows. Ruff, Prettier, ESLint, TypeScript, and the production build passed. [Desktop](docs/screenshots/simulator-1440x900.png) · [Mobile](docs/screenshots/simulator-mobile.png) · [Formulas](docs/ADVANCED_INTELLIGENCE.md#what-if-business-simulator)
 - Restored the existing PostgreSQL container and verified the simulator is served by the running local application. Interactive Data Lineage is scheduled for Phase 3.
+
+## Final five upgrade · Phase 1 complete · 29 November 2026
+
+- Saved source checkpoint `3fce713` in `.runtime/final-five-checkpoint-20261129-111215.git`. Verified that credentials, raw datasets, dependencies, and runtime files are outside the checkpoint. Recorded the phased [implementation plan](docs/ADVANCED_INTELLIGENCE.md#final-five-modules).
+- Added Interactive Data Lineage under **Data workspace → Data lineage**. It traces supported metrics to source columns, validation and transformations, PostgreSQL, SQL, services, dashboards, and reports. The explorer supports upstream and downstream views, a searchable node list, a zoomable graph with a minimap, fullscreen inspection, and PNG and JSON exports.
+- Added `GET /api/lineage` and `GET /api/lineage/preview/{file_key}`. The backend uses existing manifests and dataset authorization. Retained built-in CSV samples require a checksum match. Original custom files are discarded during import, so their graphs show recorded mappings and normalized columns. No database migration was required.
+- Created backend lineage code in `backend/app/lineage/` and tests in `backend/tests/test_lineage.py`. Created the page, graph and display logic in `frontend/src/pages/Lineage.tsx`, `frontend/src/features/lineage/`, and `frontend/src/styles/lineage.css`. Updated API registration, app navigation, and isolated browser tests. The Command Center code and established analytical services match the checkpoint.
+- Independently reran the baseline. Forty-four backend tests and five frontend unit tests passed. The first browser run exposed two intermittent sign-in failures. Authentication now commits session writes before returning. Both affected workflows passed the next full run.
+- Final verification passed 46 backend tests and five frontend unit tests. The full browser run passed 42 workflows. The remaining mobile Assistant workflow passed after the test waited for the new dataset to finish loading. The duplicate mobile ownership check was skipped because the test covers API permissions independently of viewport. Ruff, Prettier, ESLint, TypeScript, and the production build passed.
+- Captured the actual [1920×1080](docs/screenshots/lineage-1920x1080.png), [1440×900](docs/screenshots/lineage-1440x900.png), [tablet](docs/screenshots/lineage-tablet.png), [mobile](docs/screenshots/lineage-mobile.png), and [light-theme](docs/screenshots/lineage-light.png) views. The local API and frontend are healthy.
+- The [lineage guide](docs/DATA_LINEAGE.md) covers provenance, directed paths, impact analysis, checksums, and access control. Custom Dashboard Builder is Phase 2, followed by ML Explainability, the Alert Center, Marketing Funnel Analytics, and final integration.
+
+## GitHub publication preparation · 29 November 2026
+
+- Initialized the local `main` branch from the audited pre-lineage checkpoint and kept all three original checkpoint commits available from local refs.
+- Added a portfolio README, verified publisher attribution, relative setup instructions, architecture and relationship diagrams, a contribution guide, and 16 captures of the running application. [Screenshot gallery](docs/SCREENSHOTS.md)
+- Expanded Git exclusions for private data and local artifacts. Added a GitHub Actions browser smoke job using 200 generated orders in a fresh test schema.
+- Passed 46 backend tests, five frontend unit tests, 43 snapshot browser workflows, two dataset-free browser workflows, formatting, lint, TypeScript, and the production build. [Publication audit](docs/PUBLICATION_AUDIT.md)

@@ -4,6 +4,10 @@ The Business Assistant uses the existing source definitions. Its approved querie
 
 The What-If Simulator uses a deterministic unit economics model. It compares recorded transaction inputs with adjustable assumptions and computes a price and volume sensitivity grid. The statistical forecast workspace continues to fit its models against observed series. [Scenario formulas and coverage](ADVANCED_INTELLIGENCE.md#what-if-business-simulator)
 
+Interactive Data Lineage records the source, calculation, filter inputs, API, and visualization for supported metrics. Transaction-grain revenue and official market observations have separate metric paths. [Registered data lineage](DATA_LINEAGE.md)
+
+The gallery captures each analysis with its source label and selected dates. The source affects both the metric definition and the valid interpretation. [Screenshot gallery](SCREENSHOTS.md)
+
 ## Population and filters
 
 The date filter uses the purchase calendar published in the Olist files. Timestamps have no recorded time-zone offset and remain local source timestamps. The selected end date is inclusive. The dashboard groups by day for up to 31 days, ISO week for 32–90 days, and calendar month for longer ranges. Head and tail buckets may be partial. Orders contribute only inside the selected interval.

@@ -48,3 +48,35 @@ The dataset catalog maps generated and uploaded sources to separate PostgreSQL s
 ## Saved scenario snapshots
 
 Migration `0008_business_scenarios` adds `business_scenarios`. It stores the owning account, dataset ID, scenario name, creation time, and a JSONB snapshot of the recorded reference, assumptions, and modeled outputs. The owner and dataset index supports the personal library. Source schemas are read within their existing authorization and transaction boundaries. Saving a scenario leaves imported transaction tables untouched.
+
+## Lineage metadata
+
+Lineage combines the existing `olist_snapshot`, `dataset_registry`, and `global_source_imports` metadata with registered query and metric dependencies in the application. The graph uses the same dataset boundaries as analytics. No separate lineage storage or database migration is needed.
+
+## Workspace access and native international data
+
+The first diagram shows foreign keys from stored personal records. `dataset_id` fields on saved work store the source's logical ID. The authorized catalog resolves them at request time.
+
+```mermaid
+erDiagram
+    WORKSPACE_USERS ||--o{ WORKSPACE_SESSIONS : signs_in
+    WORKSPACE_USERS |o--o{ DATASET_REGISTRY : owns
+    WORKSPACE_USERS ||--o{ SAVED_REPORTS : saves
+    WORKSPACE_USERS ||--o{ REPORT_RUNS : exports
+    WORKSPACE_USERS ||--o{ ASSISTANT_TURNS : asks
+    WORKSPACE_USERS ||--o{ ASSISTANT_SAVED_QUESTIONS : saves
+    WORKSPACE_USERS ||--o{ BUSINESS_SCENARIOS : models
+```
+
+Analytics Engineering uses a native schema. Each refund must reference a payment for the same order.
+
+```mermaid
+erDiagram
+    AE_CUSTOMERS ||--o{ AE_ORDERS : places
+    AE_ORDERS ||--o{ AE_ORDER_ITEMS : contains
+    AE_PRODUCTS ||--o{ AE_ORDER_ITEMS : sold_as
+    AE_ORDERS ||--o{ AE_PAYMENTS : attempted_by
+    AE_PAYMENTS ||--o{ AE_REFUNDS : refunded_by
+```
+
+UNCTAD observations use a natural key spanning series, reporting year, economy, market, enterprise size, sale dimension, and industry. They do not join to customer or order tables. [Source and schema audit](DATASET_INTEGRATION_AUDIT.md)

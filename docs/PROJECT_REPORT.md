@@ -35,3 +35,7 @@ The local analytics workspace now includes monthly acquisition cohorts, dedicate
 ## Business scenario modeling
 
 The simulator uses PostgreSQL to aggregate a selected transaction reference, and a deterministic decimal model to apply price, demand, cost, and refund assumptions. The interface compares three demand cases and shows a waterfall and sensitivity grid. Snapshots preserve inputs and outputs for later review. Official market observations are served by the Global Intelligence workspace. [Scenario methodology](ADVANCED_INTELLIGENCE.md#what-if-business-simulator)
+
+## Analytical data lineage
+
+The lineage workspace joins imported source manifests to a maintained catalog of analytical dependencies. It traces a metric back through FastAPI and PostgreSQL to the relevant source fields and shows downstream impact for registered columns. The interactive graph supports source and SQL inspection and PNG and JSON downloads. [Lineage design and walkthrough](DATA_LINEAGE.md)

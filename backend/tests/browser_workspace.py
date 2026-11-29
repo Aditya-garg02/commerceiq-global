@@ -7,6 +7,7 @@ import socket
 import subprocess
 import sys
 import time
+from hashlib import sha256
 from pathlib import Path
 from uuid import uuid4
 
@@ -19,6 +20,7 @@ from sqlalchemy import create_engine, text
 from app import database
 from app.datasets.global_load import NATIVE
 from app.datasets.registry import SOURCE_TABLES
+from app.datasets.simulate import publish_simulation
 
 ROOT = Path(__file__).resolve().parents[2]
 GLOBAL_TABLES = (
@@ -49,6 +51,9 @@ def seed_schema(schema: str):
         database.engine = normal
 
     try:
+        if os.getenv("COMMERCEIQ_E2E_FIXTURE") == "1":
+            publish_simulation(200, 20261128, "modern", database=isolated, progress=lambda _: None)
+            return
         with (
             isolated.begin() as connection,
             connection.connection.driver_connection.cursor() as cursor,
@@ -170,6 +175,22 @@ def run() -> int:
         with database.engine.begin() as connection:
             if connection.execute(text("SELECT to_regnamespace(:name)"), {"name": schema}).scalar():
                 with connection.connection.driver_connection.cursor() as cursor:
+                    if connection.scalar(
+                        text("SELECT to_regclass(:name)"), {"name": schema + ".dataset_registry"}
+                    ):
+                        cursor.execute(
+                            sql.SQL("SELECT dataset_id, schema_name FROM {}").format(
+                                sql.Identifier(schema, "dataset_registry")
+                            )
+                        )
+                        for dataset_id, isolated in cursor.fetchall():
+                            suffix = sha256(f"{schema}/{dataset_id}".encode()).hexdigest()[:24]
+                            if isolated == f"commerceiq_ds_{suffix}":
+                                cursor.execute(
+                                    sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(
+                                        sql.Identifier(isolated)
+                                    )
+                                )
                     cursor.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))
 
 

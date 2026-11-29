@@ -1,9 +1,16 @@
 # Changelog
 
+## Portfolio publication preparation
+
+- Reorganized the README, dataset downloads, installation and architecture documentation. Added publisher attribution and a gallery of rendered application screenshots.
+- Expanded local file exclusions and added a GitHub Actions browser smoke test that uses a generated dataset in an isolated PostgreSQL schema.
+
 ## Advanced intelligence
 
 - Added the AI Business Assistant with approved query templates, optional model planning, isolated PostgreSQL execution, result charts, SQL inspection, saved questions, and CSV exports.
 - Added the What-If Business Simulator with scoped transaction references, editable assumptions, demand cases, unit economics, price sensitivity, private saved scenarios, and PDF and CSV exports.
+- Added Interactive Data Lineage with dataset-scoped graph tracing, SQL and formula inspection, verified sample previews, and PNG and JSON exports.
+- Committed authentication changes before returning the session cookie so immediate authenticated requests see the new session.
 
 ## Obsidian Intelligence
 

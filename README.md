@@ -1,39 +1,143 @@
 # CommerceIQ Global
 
-CommerceIQ is a local sales and customer intelligence workspace for the Brazilian E-Commerce Public Dataset by Olist. It validates nine source files, loads them into PostgreSQL, and serves date-filtered commerce analytics through FastAPI to a React dashboard.
+**Enterprise Sales, Customer & Market Intelligence Platform**
 
-CommerceIQ Global extends the workspace with official UNCTAD market intelligence, a world map and annual economy comparison, and international sales and finance using the Analytics Engineering synthetic dataset. [Global source audit and import commands](docs/GLOBAL_DATA.md)
+![UNCTAD market intelligence in the CommerceIQ Global Command Center](docs/screenshots/global-command-center.png)
 
-After signing in, use **Dataset** in the top bar to open Olist Historical, Analytics Engineering, or UNCTAD Market Intelligence. Switching clears the previous source's dates and filters. Use **Browse dataset details…** in the dropdown for coverage, provenance, and import dates. [File-by-file dataset integration audit](docs/DATASET_INTEGRATION_AUDIT.md)
+![React](https://img.shields.io/badge/React-19-087ea4)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6)
+![ECharts](https://img.shields.io/badge/Apache_ECharts-6-aa344d)
+![Python](https://img.shields.io/badge/Python-3.12-3776ab)
+![FastAPI](https://img.shields.io/badge/FastAPI-REST-009688)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169e1)
+![Docker Compose](https://img.shields.io/badge/Docker_Compose-local_database-2496ed)
 
-**Phase 1** includes the import, the responsive dark and light application shell, the initial executive dashboard, the dataset inventory, and a data-quality view. The dashboard queries PostgreSQL and reports delivered product sales in BRL.
+CommerceIQ Global turns transaction files and official market statistics into a source-aware analytics workspace. A sales analyst can investigate changes in revenue and profitability, a customer analyst can compare repeat buying and cohorts, and a decision maker can try pricing assumptions against an observed reference. The dataset selector keeps each analysis tied to its own records, currency, coverage, and provenance.
 
-**Phase 2** adds aligned prior-period trends, customer acquisition and retention, on-time delivery reporting, product and state drill-downs, and filtered CSV exports. Existing workspaces can run `alembic upgrade head` before restarting the API. The new migration uses the existing snapshot.
+[Features](#implemented-features) · [Screenshots](docs/SCREENSHOTS.md) · [Setup](#start-on-windows-powershell) · [Data](docs/DATASETS.md) · [API](docs/API_REFERENCE.md)
 
-**Multiple datasets** adds an isolated modern simulation, source-aware analytics, and CSV and Excel imports with preview, mapping, and validation. The dashboard follows the selected dataset's coverage and currency. [Dataset setup and import guide](docs/DATASETS.md)
+## Project highlights
 
-**Analytics workspace** adds revenue, products, geography, orders, and seller pages, seven forecasting models, and a report builder with PDF, Excel, CSV, and PNG downloads. The first person to set up the local workspace becomes its administrator. [Workspace guide](docs/WORKSPACE.md)
+| Measure | Verified local snapshot |
+| --- | --- |
+| Supported sources | 4 built-in datasets and a custom CSV or Excel import workflow |
+| Real transaction data | 99,441 anonymized Brazilian marketplace orders |
+| Synthetic transaction data | 600,000 orders across two separately labeled datasets |
+| Official market data | 102,726 UNCTAD observations across two series, including source rows with missing values |
+| Forecasting | 7 models with walk-forward comparison |
+| Implemented feature groups | 12, listed below |
+| Local verification | 46 backend tests, 5 frontend unit tests, 43 desktop and mobile browser workflows |
 
-**Customer intelligence** adds an acquisition overview, RFM segments, observed customer value, inactivity monitoring, and weekly and monthly acquisition cohorts. The value page offers a 90-day spending estimate when the historical backtest supports it. [Customer methods](docs/WORKSPACE.md#customer-intelligence)
+Counts describe the validated snapshot. A fresh clone has an empty database until you generate or import data.
 
-**AI Business Assistant** runs approved analytics questions with dataset-aware suggestions, linked SQL, personal history, and CSV exports. Template mode runs locally. Ollama and OpenAI are optional question planners. Apply the latest migration before starting the updated API. [Assistant setup and advanced intelligence plan](docs/ADVANCED_INTELLIGENCE.md)
+## Implemented features
 
-**What-If Business Simulator** models prices, demand, contribution, and break-even using a recorded transaction reference. Compare three demand cases, inspect the waterfall and sensitivity grid, and save or export scenario estimates. [Simulator guide and formulas](docs/ADVANCED_INTELLIGENCE.md#what-if-business-simulator)
+| Area | What it does |
+| --- | --- |
+| Global market intelligence | Interactive UNCTAD world map, reporting-year and economy filters, rankings, market comparison, reporting heatmap |
+| Enterprise sales analytics | Executive KPIs and period comparisons, revenue, product and seller rankings, geography, orders and delivery |
+| Financial analytics | Merchandise costs and margins, discounts, payment attempts, order-level refunds and collection totals where supported |
+| Customer intelligence | Acquisition and repeat buyers, RFM segments, observed value, inactivity, validated group spending estimates when available |
+| Cohort analytics | Weekly and monthly acquisition, buyer and revenue retention, observation-aware heatmaps |
+| Forecasting | Naïve, seasonal naïve, moving average, exponential smoothing, Holt–Winters, ARIMA and seasonal ARIMA |
+| AI Business Assistant | Supported questions in plain language, inspected SQL, charts, history, saved questions and CSV exports |
+| Business scenario simulation | Adjustable price, demand and cost assumptions, break-even, side-by-side cases, sensitivity and profit waterfall, personal saved scenarios |
+| Data engineering | Transactional ingestion, CSV and Excel mapping and validation, provenance, freshness, source profiles and interactive lineage |
+| Advanced analytics | Order distributions, descriptive statistics, rule-based insights and marketing channel sales where recorded |
+| Reporting | Configurable templates with previews, personal report history, PDF, Excel, CSV and chart PNG where supported |
+| Security and access management | Administrator and analyst accounts, server-side sessions, isolated data sources and owner-scoped saved work |
+
+## Application gallery
+
+The Command Center above visualizes official UNCTAD observations. These additional screenshots come from the local application with imported datasets and a temporary verification account.
+
+### Executive and sales analytics
+
+![Executive dashboard with recorded Olist sales, orders and acquisition trends](docs/screenshots/executive-dashboard.png)
+
+### Customer and cohort intelligence
+
+![Acquisition cohorts and observed retention in CommerceIQ](docs/screenshots/cohort-retention.png)
+
+### Forecasting and business assistance
+
+![Sales forecast with observed values and model estimates](docs/screenshots/forecasting.png)
+
+### Scenario modeling and data engineering
+
+![Data Lineage graph tracing Olist revenue to source tables](docs/screenshots/data-lineage.png)
+
+[Full screenshot gallery](docs/SCREENSHOTS.md)
+
+## System architecture
+
+```mermaid
+flowchart LR
+    UI[React and ECharts] -->|Session cookie and scoped requests| API[FastAPI]
+    API --> Analytics[SQL analytics services]
+    API --> Forecast[Forecasting and backtests]
+    API --> Assistant[Assistant query planner]
+    API --> Reports[Reports and exports]
+    Assistant -. optional plan .-> Models[Ollama or OpenAI]
+    Assistant --> Analytics
+    Forecast --> Store[SQLAlchemy and psycopg]
+    Reports --> Analytics
+    Analytics --> Store
+    Store --> PG[(PostgreSQL 17)]
+    Ingest[Dataset import and validation] -->|Transactional COPY| PG
+```
+
+```mermaid
+flowchart LR
+    Sources[CSV, Excel or seeded generation] --> Validation[Validate fields, values and relationships]
+    Validation --> ETL[Type and normalize records]
+    ETL --> PG[(Scoped PostgreSQL tables and manifest)]
+    PG --> SQL[Aggregations and analytical models]
+    SQL --> API[FastAPI responses]
+    API --> Output[Dashboards, charts and reports]
+```
+
+The central transaction relationships below describe Olist-shaped sources. Native international transactions and official market observations have separate storage. [Architecture](docs/ARCHITECTURE.md) · [Database design and additional relationships](docs/DATABASE_DESIGN.md)
+
+```mermaid
+erDiagram
+    CUSTOMERS ||--o{ ORDERS : orders
+    ORDERS ||--o{ ORDER_ITEMS : contains
+    ORDERS ||--o{ ORDER_PAYMENTS : paid_by
+    ORDERS ||--o{ ORDER_REVIEWS : reviewed_by
+    PRODUCTS ||--o{ ORDER_ITEMS : sold_as
+    SELLERS ||--o{ ORDER_ITEMS : fulfills
+    ORDER_ITEMS ||--o| ORDER_REFUNDS : refunded_by
+```
+
+## Datasets
+
+| Source | Authenticity and size | Coverage | Geography and units |
+| --- | --- | --- | --- |
+| Olist Historical | Anonymized original transactions, 99,441 orders | 2016-09-04 to 2018-10-17 | Brazil, BRL |
+| Modern E-Commerce | Seeded simulation, 500,000 orders | 2019-01-01 to 2026-11-30 | Simulated Brazilian marketplace, BRL |
+| Analytics Engineering | Imported v1.0.1 synthetic transactions, 100,000 orders | 2023-01-01 to 2025-12-31 | Australia, Canada, Germany, UK, US, USD |
+| UNCTAD Market Intelligence | Official aggregates, 102,726 source rows | Reporting years 2012–2024 | Multi-economy, current USD millions and percentages in the comparison view |
+| Custom uploads | User-supplied CSV or XLSX | Determined at import | Declared currency and mapped location fields |
+
+Select **Dataset** in the top navigation. Changing sources resets the previous source's dates and filters. [Downloads, filenames and exact import commands](docs/DATASETS.md) · [File-by-file audit](docs/DATASET_INTEGRATION_AUDIT.md)
 
 ## Start on Windows PowerShell
 
-Run this setup once from the project root. Docker Desktop must be running in Linux containers mode. Use Python 3.12 and Node.js 24.
+Install Git, Python 3.12, Node.js 24 with npm, and Docker Desktop with the Compose plugin. Start Docker Desktop in Linux containers mode.
 
 ```powershell
-Set-Location 'E:\data\new_projects\CommerceIQ'
+git clone https://github.com/Aditya-garg02/commerceiq-global.git
+Set-Location commerceiq-global
 
 if (-not (Test-Path -LiteralPath '.env')) {
     $commerceBytes = New-Object byte[] 24
     $commerceGenerator = [System.Security.Cryptography.RandomNumberGenerator]::Create()
     try { $commerceGenerator.GetBytes($commerceBytes) } finally { $commerceGenerator.Dispose() }
     $commercePassword = [System.BitConverter]::ToString($commerceBytes).Replace('-', '')
-    (Get-Content -Raw -LiteralPath '.env.example').Replace('POSTGRES_PASSWORD=', "POSTGRES_PASSWORD=$commercePassword") |
-        Set-Content -Encoding ascii -LiteralPath '.env'
+    (Get-Content -Raw -LiteralPath '.env.example').Replace(
+        "POSTGRES_PASSWORD=", "POSTGRES_PASSWORD=$commercePassword"
+    ) | Set-Content -Encoding ascii -LiteralPath '.env'
 }
 
 docker compose up -d --wait db
@@ -42,93 +146,79 @@ python -m venv .venv
 
 Push-Location backend
 ..\.venv\Scripts\python.exe -m alembic upgrade head
-..\.venv\Scripts\python.exe -m app.ingestion.load
+..\.venv\Scripts\python.exe -m app.datasets.simulate --orders 500000 --seed 20261128
 Pop-Location
 
-Push-Location frontend
-npm ci
-Pop-Location
+npm --prefix frontend ci
 ```
 
-Open two PowerShell windows. Start the API in the first window.
+The generation command builds **Modern E-Commerce** locally. To use your other choices, download the original files and run the matching importer. [Dataset setup](docs/DATASETS.md#download-and-import)
+
+Open two terminals from the repository root. Start FastAPI in the first.
 
 ```powershell
-Set-Location 'E:\data\new_projects\CommerceIQ\backend'
+Set-Location backend
 ..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Start the web app in the second window.
+Start Vite in the second.
 
 ```powershell
-Set-Location 'E:\data\new_projects\CommerceIQ\frontend'
-npm run dev
+npm --prefix frontend run dev
 ```
 
-Open CommerceIQ and create the first administrator account using a password of at least 12 characters. Existing installations should install the updated lockfile, run `alembic upgrade head`, and restart the API before opening CommerceIQ. Keep both server windows running while you use the app. On later runs, start the database if needed and use the two server commands. The import command leaves the existing snapshot in place when all nine checksums match. [Open CommerceIQ](http://127.0.0.1:5173/) · [Interactive API documentation](http://127.0.0.1:8000/api/docs)
+Create the first administrator at [http://127.0.0.1:5173](http://127.0.0.1:5173/) and pick the generated or imported dataset. Keep both processes running. Compose manages PostgreSQL and persists it in a named volume. The API and frontend run as host processes. [macOS and Linux setup](docs/DEPLOYMENT.md#macos-and-linux) · [Troubleshooting](docs/DEPLOYMENT.md)
 
-If the page reports that it could not reach the API, check [API health](http://127.0.0.1:8000/api/health). If the health page is unreachable, run the FastAPI command above and select **Try again** in the dashboard. Your imported data persists in the PostgreSQL volume.
+## API and tests
 
-## Source data
+[OpenAPI in Swagger UI](http://127.0.0.1:8000/api/docs) · [Health check](http://127.0.0.1:8000/api/health) · [Endpoint reference](docs/API_REFERENCE.md)
 
-Extract the nine original Olist CSV files into `data/raw/olist/`. The importer accepts an alternate folder through `--source`. To inspect the schema, missing values, and relationships without a database connection, run `..\.venv\Scripts\python.exe -m app.ingestion.profile` from `backend`. [Olist dataset on Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
-
-The full date range reads from the earliest and latest purchase timestamps in the import. Date and category, customer state, seller, order status, and payment filters update the same underlying query. Use Ctrl+K to find workspace pages, click a headline metric to inspect its trend, or select a category or state to filter the dashboard.
-
-[Phase 2 period comparison](docs/screenshots/phase-2-comparison.png) · [Phase 1 desktop dashboard](docs/screenshots/executive-dashboard.png) · [Phase 1 mobile dashboard in light mode](docs/screenshots/dashboard-mobile-light.png)
-
-[Modern synthetic dashboard](docs/screenshots/modern-dataset.png) · [Dataset selector](docs/screenshots/dataset-selector.png)
-
-[Global market desktop view](docs/screenshots/global-markets-desktop.png) · [International sales tablet view](docs/screenshots/global-sales-tablet.png) · [Global market phone view](docs/screenshots/global-markets-mobile.png)
-
-### Obsidian Intelligence
-
-[Global Intelligence at 1920×1080](docs/screenshots/obsidian-markets-1920x1080.png) · [1440×900](docs/screenshots/obsidian-markets-1440x900.png) · [1280×800](docs/screenshots/obsidian-markets-1280x800.png) · [Tablet](docs/screenshots/obsidian-markets-834x1194.png) · [Phone](docs/screenshots/obsidian-markets-412x915.png) · [Light theme](docs/screenshots/obsidian-markets-light-1440x900.png)
-
-[Executive dashboard](docs/screenshots/obsidian-executive-1440x900.png) · [International finance](docs/screenshots/obsidian-finance-1440x900.png) · [RFM segments](docs/screenshots/obsidian-rfm-1440x900.png) · [Cohort heatmap](docs/screenshots/obsidian-cohort-1440x900.png)
-
-### Global Intelligence Command Center
-
-Open **Global Intelligence** and select the fullscreen icon in the header for a sidebar-free view. The reporting-year control is in the header. Select an economy on the map or in the rankings to inspect its UNCTAD series. The heatmap shows eight periods around the selection and offers **All years** for the complete series. [Open the command center](http://127.0.0.1:5173/markets?dataset=unctad)
-
-[Fullscreen at 1920×1080](docs/screenshots/command-center-1920x1080.png) · [Fullscreen at 1440×900](docs/screenshots/command-center-1440x900.png)
-
-## Checks
-
-With PostgreSQL running and the full Olist snapshot imported, run the backend tests from the backend directory.
+- `GET /api/datasets` and `GET /api/dashboard` return the authorized source catalog and scoped executive metrics.
+- `GET /api/markets` and `GET /api/international` serve official market statistics and native international sales separately.
+- `GET /api/forecast`, `POST /api/assistant/ask`, `GET /api/scenarios/baseline`, and `GET /api/lineage` support the advanced views.
 
 ```powershell
+# Run from the repository root with PostgreSQL running.
+Push-Location backend
 $env:COMMERCEIQ_INTEGRATION = '1'
-$env:COMMERCEIQ_OLIST_TEST = '1'
-$env:COMMERCEIQ_MODERN_TEST = '1'   # Enable after generating the default 500,000-order dataset.
-$env:COMMERCEIQ_GLOBAL_TEST = '1'   # Enable after loading both global sources.
 ..\.venv\Scripts\python.exe -m ruff check .
-..\.venv\Scripts\python.exe -m ruff format --check .
 ..\.venv\Scripts\python.exe -m pytest
+Pop-Location
+npm --prefix frontend run test
+npm --prefix frontend run typecheck
+npm --prefix frontend run build
 ```
 
-Run the frontend static and unit checks from the frontend directory.
+GitHub Actions defines backend and frontend checks and a browser smoke test with a generated fixture. The full local suite exercises the imported snapshots separately. [Test commands and fixture setup](CONTRIBUTING.md#verification) · [Development progress](DEVELOPMENT_PROGRESS.md)
 
-```powershell
-npm run format:check
-npm run lint
-npm run test
-npm run build
+## Project structure
+
+```text
+backend/
+  app/                 FastAPI, ingestion, analytics, assistant, reporting and lineage
+  migrations/          Alembic revisions
+  tests/               Pytest and isolated browser workspace runner
+frontend/
+  src/                 React pages, reusable charts and application shell
+  e2e/                 Playwright workflows
+  public/              Bundled map and branding assets
+docs/                  Methodology, dataset guides and application screenshots
+.github/workflows/     CI checks
+docker-compose.yml     Local PostgreSQL service
 ```
 
-Run browser tests from `backend` with PostgreSQL, Olist, Modern E-Commerce, and both global sources available. The runner uses a temporary schema, random server ports, and a temporary user account.
+## Security, privacy, and limits
 
-```powershell
-$env:COMMERCEIQ_BROWSER = 'msedge'
-..\.venv\Scripts\python.exe -m tests.browser_workspace
-```
+Workspace sessions use HTTP-only cookies and server-side token digests. Custom datasets and saved work follow account permissions. Assistant questions use approved parameterized queries with restricted PostgreSQL grants. Configure optional providers and database credentials locally via `.env`.
 
-## Project documentation
+Historical coverage ends with each import. Synthetic transactions and scenarios are labeled separately from real data. Forecasts are estimates evaluated on historical windows. UNCTAD aggregates cannot support customer cohorts or unit economics. The local Assistant works in template mode, and optional model planning needs its provider configured. Lineage represents maintained dependencies for registered metrics. Deployment was verified locally.
 
-- [Development progress](DEVELOPMENT_PROGRESS.md) and [changelog](CHANGELOG.md)
-- [Dataset profile](docs/OLIST_PROFILE.md) and [database design](docs/DATABASE_DESIGN.md)
-- [Dataset catalog, simulation, and uploads](docs/DATASETS.md)
-- [Global sources, methodology, and imports](docs/GLOBAL_DATA.md)
-- [Analytics methodology](docs/ANALYTICS_METHODOLOGY.md) and [API reference](docs/API_REFERENCE.md)
-- [Sales, forecasts, reports, and accounts](docs/WORKSPACE.md)
-- [Project report](docs/PROJECT_REPORT.md), [learning guide](docs/LEARNING_GUIDE.md), and [viva questions](docs/VIVA_QUESTIONS.md)
-- [Local deployment](docs/DEPLOYMENT.md)
+## Roadmap
+
+Custom Dashboard Builder, a dedicated ML Explainability Center, Intelligent Alert Center, and event-based Marketing Funnel Analytics are planned. [Milestones](docs/ADVANCED_INTELLIGENCE.md#final-five-modules)
+
+## Author, license, and acknowledgements
+
+Portfolio project by [Aditya-garg02](https://github.com/Aditya-garg02).
+
+The application source has no separate open-source license assigned. Third-party libraries, map assets and datasets retain their individual terms. The repository includes ingestion and generation code, and data can be obtained from the original publishers. [Licenses and attribution](docs/ATTRIBUTION.md)

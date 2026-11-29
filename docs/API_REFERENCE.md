@@ -74,3 +74,10 @@ Invoke-RestMethod 'http://127.0.0.1:8000/api/dashboard?start=2018-01-01&end=2018
 - `POST /api/scenarios/calculate` accepts a `reference` and `assumptions`. It returns the baseline, downside, expected, and upside cases, net revenue and profit changes, estimated ROI, and the sensitivity grid. This is a stateless preview of the supplied inputs.
 - `POST /api/scenarios` and `POST /api/scenarios/export/{extension}` accept `name`, the baseline filters, and `assumptions`. The server resolves the authorized dataset and recalculates from its records before saving or exporting. Extension is `csv` or `pdf`.
 - `GET /api/scenarios?dataset=…` returns the latest 100 scenarios owned by the account for that dataset. `GET /api/scenarios/{id}` and `GET /api/scenarios/{id}/export/{extension}` read the immutable saved snapshot. `DELETE /api/scenarios/{id}` removes an owned entry. Unknown IDs and other users' scenarios return HTTP 404.
+
+## Data lineage
+
+- `GET /api/lineage?dataset=…` returns source metadata, its imported fingerprint, recorded quality notes, registered metric IDs, graph nodes, and directed relationships. SQL text is provided for inspection.
+- `GET /api/lineage/preview/{file_key}?dataset=…` returns up to eight source rows from a retained, allowlisted built-in CSV. The preview returns HTTP 404 if the file or dataset is unavailable to the account and 409 if the file differs from the imported fingerprint.
+
+The route schemas are published locally in [Swagger UI](http://127.0.0.1:8000/api/docs) and [OpenAPI JSON](http://127.0.0.1:8000/api/openapi.json). [Authentication and deployment boundaries](ARCHITECTURE.md)

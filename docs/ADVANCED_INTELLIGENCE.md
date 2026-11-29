@@ -11,6 +11,17 @@ Each phase gates the next on confirmed calculations, dataset isolation, and brow
 7. **Marketing Funnel Analytics.** Audit event and cost coverage, import validated stage events, then calculate ordered-stage conversion and supported marketing economics. Test repeated events, missing stages, and unavailable advertising spend.
 8. **Integration.** Run existing and new backend and browser workflows, verify permissions and performance, capture the running pages, and update methodology and project documentation.
 
+## Final five modules
+
+The final-five upgrade starts from local Git checkpoint `3fce713` in `.runtime/final-five-checkpoint-20261129-111215.git`. Validate each module before beginning the next.
+
+1. **Interactive Data Lineage.** Join authorized import manifests to a maintained graph of source mappings, storage and analytical dependencies. Inspect columns, calculations, and downstream impact. Verify registered edges against SQL and source snapshots, and test that a second analyst cannot read a private import.
+2. **Custom Dashboard Builder.** Define a server-validated widget catalog over existing analytics and store private dashboards with scoped filters and versioned layouts. Build the editor, drag/resize interactions, undo/redo, templates and supported exports. Test ownership, filter inheritance and layout persistence across viewports.
+3. **ML Explainability Center.** Inventory the seven implemented forecasts and reuse their shared training and evaluation code. Add a registry, aligned backtest comparisons, residual views, uncertainty, decomposition where supported, and educational explanations. Check metric denominators and document model-specific availability.
+4. **Intelligent Alert Center.** Register supported metrics and compare historical periods under owner-scoped rules. Persist evidence and lifecycle state, deduplicate by rule and period, and connect alerts to current notifications. Test insufficient samples and zero variance. Label retrospective analysis and add scheduling only when an updating source and persistent scheduler are available.
+5. **Marketing Funnel Analytics.** Audit all source event fields before adding a separately scoped CSV/Excel event importer. Validate identities, stage order, timestamps and windows. Compute session or buyer conversion and supported attribution. Keep any seeded demo events separate from observed data and omit spend metrics without measured costs.
+6. **Final integration.** Re-run the full backend and browser regression suites, check responsive views and both themes, verify permissions and migrations, and capture actual screenshots for each module. Reconcile the deployment guide, project report, and viva notes with the results.
+
 ## AI Business Assistant
 
 Open **Intelligence tools → AI Business Assistant**. Switch the dataset with the header selector. History and saved questions follow the account and selected dataset. Input dates are optional and default to actual source coverage. The question can specify one year or two years for a comparison. A follow-up such as “What about 2024?” can reuse a supported analysis from the selected result.
